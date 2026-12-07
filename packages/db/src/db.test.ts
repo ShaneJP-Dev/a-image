@@ -3,18 +3,21 @@ import { after, before, describe, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { openDatabase, type Database } from "./client.js";
 import { PostgresJobQueue } from "./queue.js";
+import { createTestDatabase, type TestDatabase } from "./testing.js";
 import { Repo } from "./repo.js";
 
 let database: Database;
+let testDb: TestDatabase;
 let repo: Repo;
 const now = new Date("2026-12-07T10:00:00Z");
 
 before(async () => {
-  database = await openDatabase("pglite:");
+  testDb = await createTestDatabase();
+  database = await openDatabase(testDb.url);
   await database.migrate();
   repo = new Repo(database.db);
 });
-after(() => database.close());
+after(async () => { await database.close(); await testDb.drop(); });
 
 const newUser = (name = "Sam") => repo.upsertUser({ authSubject: randomUUID(), email: `${randomUUID()}@example.com`, displayName: name });
 

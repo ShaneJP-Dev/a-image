@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { DomainError, PLANS, type ImageGenerator, type User } from "@a-image/core";
-import type { Database } from "@a-image/db";
+import { createTestDatabase, type Database, type TestDatabase } from "@a-image/db";
 import { createLocalServices } from "./local-services.js";
 import {
   applyBillingEvent, changeVisibility, deleteAccount, getViewableImage, processGeneration, reportImage,
@@ -14,11 +14,13 @@ import {
 
 let s: Services;
 let database: Database;
+let testDb: TestDatabase;
 
 before(async () => {
-  ({ services: s, database } = await createLocalServices({ databaseUrl: "pglite:", storageDir: mkdtempSync(join(tmpdir(), "aimg-")) }));
+  testDb = await createTestDatabase();
+  ({ services: s, database } = await createLocalServices({ databaseUrl: testDb.url, storageDir: mkdtempSync(join(tmpdir(), "aimg-")) }));
 });
-after(() => database.close());
+after(async () => { await database.close(); await testDb.drop(); });
 
 const code = (c: string) => (e: unknown) => e instanceof DomainError && e.code === c;
 

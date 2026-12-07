@@ -5,12 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { ImageGenerator } from "@a-image/core";
+import { createTestDatabase } from "@a-image/db";
 import { createLocalServices } from "./local-services.js";
 import { requestGeneration, type JobOutcome } from "./use-cases.js";
 import { runWorker } from "./worker-loop.js";
 
 test("the worker loop processes jobs in parallel, retries failures and stops cleanly", async () => {
-  const { services, database } = await createLocalServices({ databaseUrl: "pglite:", storageDir: mkdtempSync(join(tmpdir(), "aimg-w-")) });
+  const testDb = await createTestDatabase();
+  const { services, database } = await createLocalServices({ databaseUrl: testDb.url, storageDir: mkdtempSync(join(tmpdir(), "aimg-w-")) });
   let calls = 0;
   const flaky: ImageGenerator = {
     name: "flaky",
@@ -33,4 +35,5 @@ test("the worker loop processes jobs in parallel, retries failures and stops cle
   assert.ok(outcomes.includes("retry"), "the flaky job was retried");
   assert.equal(worker.busy(), 0);
   await database.close();
+  await testDb.drop();
 });

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { createLocalServices, processGeneration, type Services } from "@a-image/app";
-import type { Database } from "@a-image/db";
+import { createTestDatabase, type Database, type TestDatabase } from "@a-image/db";
 import { buildApp, type ZodApp } from "./app.js";
 import { devAuthenticator } from "./auth.js";
 import { loadConfig } from "./config.js";
@@ -13,15 +13,17 @@ import { createMetrics } from "./metrics.js";
 let app: ZodApp;
 let s: Services;
 let database: Database;
+let testDb: TestDatabase;
 
 before(async () => {
+  testDb = await createTestDatabase();
   const config = loadConfig({ LOG_LEVEL: "silent", ADMIN_EMAILS: "admin@a-image.test", WEBHOOK_SECRET: "whsec_test" });
   ({ services: s, database } = await createLocalServices({
-    databaseUrl: "pglite:", storageDir: mkdtempSync(join(tmpdir(), "aimg-api-")), webhookSecret: "whsec_test",
+    databaseUrl: testDb.url, storageDir: mkdtempSync(join(tmpdir(), "aimg-api-")), webhookSecret: "whsec_test",
   }));
   app = await buildApp({ services: s, config, auth: await devAuthenticator(), metrics: createMetrics(), ping: () => database.ping() });
 });
-after(async () => { await app.close(); await database.close(); });
+after(async () => { await app.close(); await database.close(); await testDb.drop(); });
 
 let n = 0;
 async function login(email = `user${++n}@a-image.test`): Promise<{ auth: Record<string, string>; email: string }> {

@@ -1,0 +1,103 @@
+# A-Image
+
+> Work in progress: the name and features are still settling.
+
+**Type what you want to see, get an image.** Free users' images are shared in a public gallery for everyone to enjoy. Pro users keep their images private, or share the ones they choose. Every image that reaches the gallery has passed three safety checks, and anyone can report one for review.
+
+This repository is the production platform behind it: an API, a background worker and the rules that keep the gallery safe, built to run on AWS with Kubernetes.
+
+## What works today
+
+- **Requesting images** with a daily quota per plan (10 a day free, 200 on Pro) and friendly errors when something's wrong.
+- **Background generation**: the API answers instantly and a worker makes the image. Workers retry failures with backoff and safely handle the same job twice.
+- **Public gallery** for free images, **private by default** for Pro, with shareable signed links for private images.
+- **Trust and safety**: prompt policy, image moderation, three-reports-and-it's-hidden, an admin review queue, account suspension.
+- **Your data**: download everything stored about you, or delete your account and every file (POPIA and GDPR).
+- **Payments** hooked up through a payment interface (a fake checkout today; Stripe next).
+- **Operations**: OpenAPI docs, Prometheus metrics, health and readiness checks, structured logs and graceful shutdown for Kubernetes.
+- **44 automated tests**, run in CI against both PGlite and a real Postgres server.
+
+Image generation currently uses a local placeholder; Amazon Bedrock is the next step. See the [roadmap](#roadmap).
+
+## Try it locally
+
+You need **Node.js 22**. No Docker or database install is needed: it runs Postgres inside Node (PGlite) and saves data in `.data/`.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open **http://localhost:4000/docs** for interactive API docs where you can try every endpoint.
+
+Or from PowerShell:
+
+```powershell
+$t = (Invoke-RestMethod -Method Post http://localhost:4000/v1/dev/login -ContentType application/json -Body '{"email":"you@example.com"}').token
+$h = @{ Authorization = "Bearer $t" }
+Invoke-RestMethod -Method Post http://localhost:4000/v1/generations -Headers $h -ContentType application/json -Body '{"prompt":"A lighthouse on a cliff at sunset","aspect":"16:9"}'
+Invoke-RestMethod http://localhost:4000/v1/gallery
+```
+
+Signing in as `admin@a-image.local` makes you an admin, so you can try the review queue. Put `FLAG-ME` in a prompt to see an image held for review.
+
+### Like production: separate API and worker on Postgres
+
+```bash
+docker compose up -d
+```
+
+Then set `DATABASE_URL=postgres://aimage:aimage@localhost:5432/aimage` and run `npm run build`, `npm run start:api` and `npm run start:worker` in separate terminals.
+
+## How it works
+
+```mermaid
+flowchart TD
+    user["👤 Browser"] -->|HTTPS| api["API"]
+    api --> db[("Postgres")]
+    api -->|job| queue[["Queue"]]
+    queue --> worker["Worker"]
+    worker -->|generate| model["Image model"]
+    worker -->|save| storage[("Image storage")]
+    worker -->|check| moderation["Image moderation"]
+    worker --> db
+```
+
+The [architecture guide](docs/architecture.md) covers the full design: the request lifecycle, the three safety checks, the moderation states, the code layout and the AWS deployment plan.
+
+## Project layout
+
+| Folder | What's in it |
+| --- | --- |
+| `packages/core` | Types, business rules, prompt policy, and the interfaces for outside services |
+| `packages/db` | Postgres schema, migrations, queries and the local job queue (Drizzle ORM) |
+| `packages/adapters` | Local stand-ins for AWS and Stripe (AWS versions come next) |
+| `packages/app` | Use cases shared by the API and worker, plus the worker loop |
+| `apps/api` | The HTTP API (Fastify, Zod, OpenAPI, JWT sign-in, Prometheus) |
+| `apps/worker` | The worker service, with its own metrics endpoint |
+| `docs` | Architecture and design decisions |
+
+## Testing
+
+```bash
+npm test
+```
+
+To also run against a real Postgres server (each test file gets its own throwaway database):
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
+```
+
+## Roadmap
+
+1. ✅ Core platform: API, worker, database, safety rules and tests
+2. Real image generation with **Amazon Bedrock**, **S3** storage, **SQS** queue and **Rekognition** moderation
+3. **Stripe** checkout and subscriptions, and **Cognito** sign-in
+4. Web app (Next.js): create, gallery, my images, admin review
+5. **Terraform**, **EKS**, **Argo CD** and Docker images, deployed to AWS
+6. **Grafana** dashboards, service-level objectives, alerts and load testing
+
+## Tech
+
+TypeScript · Node.js 22 · Fastify · Zod · Drizzle ORM · PostgreSQL · PGlite · Prometheus · GitHub Actions · (next) AWS Bedrock, S3, SQS, Rekognition, Cognito, EKS, Terraform, Argo CD, Grafana, Stripe

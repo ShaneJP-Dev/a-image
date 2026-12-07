@@ -1,0 +1,20 @@
+# Local Postgres, for running the API and worker as separate processes like production.
+# `npm run dev` doesn't need this: it uses PGlite inside Node.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: aimage
+      POSTGRES_PASSWORD: aimage
+      POSTGRES_DB: aimage
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "aimage"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
