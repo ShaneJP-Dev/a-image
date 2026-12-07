@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { DomainError, PLANS, type ImageGenerator, type User } from "@a-image/core";
+import { DomainError, GenerationError, PLANS, type ImageGenerator, type User } from "@a-image/core";
 import { createTestDatabase, type Database, type TestDatabase } from "@a-image/db";
 import { createLocalServices } from "./local-services.js";
 import {
@@ -139,6 +139,19 @@ describe("worker resilience", () => {
     const g = await s.repo.getGeneration(generation.id);
     assert.equal(g?.status, "failed");
     assert.equal(g?.error, "Bedrock throttled");
+  });
+
+  test("a provider safety refusal is blocked at once and doesn't use the quota; fatal errors aren't retried", async () => {
+    const u = await user();
+    const refusing: ImageGenerator = { name: "refuses", generate: async () => { throw new GenerationError("rejected", "provider safety filter"); } };
+    const { generation } = await requestGeneration({ ...s, generator: refusing }, u, { prompt: "edgy but allowed", aspect: "1:1" });
+    assert.deepEqual((await drain({ ...s, generator: refusing })).map((o) => o.kind), ["blocked"]);
+    assert.equal((await s.repo.getGeneration(generation.id))?.status, "blocked");
+    assert.equal(await s.repo.countGenerationsSince(u.id, new Date(0)), 0);
+
+    const misconfigured: ImageGenerator = { name: "bad-key", generate: async () => { throw new GenerationError("fatal", "invalid API key"); } };
+    await requestGeneration({ ...s, generator: misconfigured }, u, { prompt: "a quiet harbour", aspect: "1:1" });
+    assert.deepEqual((await drain({ ...s, generator: misconfigured })).map((o) => o.kind), ["failed"]);
   });
 
   test("a duplicate delivery is skipped", async () => {

@@ -11,9 +11,9 @@ flowchart TD
     api --> db[("Postgres<br/>users · generations · images · reports")]
     api -->|enqueue job| queue[["Job queue<br/>SQS"]]
     queue --> worker["Worker service"]
-    worker -->|generate| bedrock["Amazon Bedrock<br/>image model"]
+    worker -->|generate| stability["Stability AI<br/>image model"]
     worker -->|store| storage[("S3 image storage")]
-    worker -->|check image| rekognition["Amazon Rekognition<br/>moderation"]
+    worker -->|check image| bedrock["Amazon Bedrock<br/>Nova Lite vision check"]
     worker --> db
     api -->|checkout and webhooks| stripe["Stripe"]
     storage -->|signed links| user
@@ -32,9 +32,9 @@ sequenceDiagram
     participant A as API
     participant Q as Queue
     participant W as Worker
-    participant B as Bedrock
-    participant S as Storage
-    participant R as Rekognition
+    participant B as Stability AI
+    participant S as S3
+    participant R as Bedrock (Nova Lite)
     U->>A: POST /v1/generations
     A->>A: check quota, plan and prompt policy
     A->>Q: enqueue job
@@ -57,8 +57,8 @@ sequenceDiagram
 Because free images are public by default, nothing reaches the gallery without passing all three:
 
 1. **Prompt policy** (instant, in the API): refuses sexual content, anything involving minors, graphic violence and self-harm. Blocked prompts are recorded for abuse review but don't count towards the user's quota.
-2. **Model guardrails** (Bedrock): the image model's own safety filters on the prompt.
-3. **Image moderation** (Rekognition, in the worker): every generated image is checked before it's published. Anything flagged waits for a person.
+2. **Provider safety filter** (Stability AI): the image model's own filter. If it refuses a prompt or an image, the generation is marked blocked and doesn't count towards the quota.
+3. **Image moderation** (Amazon Bedrock, in the worker): Nova Lite looks at every generated image before it's published. Anything it flags, and any reply it can't parse, waits for a person (it fails closed).
 
 People can report gallery images. Three reports from different people hide an image until a moderator reviews it.
 
@@ -93,10 +93,10 @@ The business rules in `packages/core` don't know about HTTP, databases or AWS. E
 
 | Interface | Local (now) | Production |
 | --- | --- | --- |
-| `ImageGenerator` | Placeholder SVG | Amazon Bedrock |
+| `ImageGenerator` | Placeholder SVG | Stability AI (Stable Image Core) |
 | `ObjectStorage` | Folder on disk | Amazon S3 (+ CloudFront) |
-| `JobQueue` | Postgres table (`FOR UPDATE SKIP LOCKED`) | Amazon SQS |
-| `ContentModerator` | Prompt policy + test marker | Bedrock Guardrails + Rekognition |
+| `JobQueue` | Postgres table (`FOR UPDATE SKIP LOCKED`) | Amazon SQS + dead-letter queue |
+| `ContentModerator` | Prompt policy + test marker | Prompt policy + Bedrock Nova Lite image check |
 | `Payments` | Fake checkout | Stripe |
 | Sign-in | Development tokens | Amazon Cognito (JWKS) |
 
@@ -115,8 +115,8 @@ flowchart TD
     workerpods --> rds
     apipods --> sqs[["SQS + dead-letter queue"]]
     sqs --> workerpods
-    workerpods --> bedrock["Bedrock"]
-    workerpods --> rek["Rekognition"]
+    workerpods --> bedrock["Bedrock Nova Lite"]
+    workerpods --> stability["Stability AI"]
     workerpods --> s3[("S3")]
     s3 --> cf["CloudFront"]
     tf["Terraform"] -.->|creates| eks
@@ -131,6 +131,7 @@ flowchart TD
 
 ## Decisions
 
+- **Everything runs in eu-north-1.** The AWS project is limited to one Region. There, Bedrock offers no image-generation models and Rekognition isn't available, so images come from Stability AI and the image check uses Nova Lite, a Bedrock vision model that is available in the Region. Nova Lite is called on-demand in eu-north-1 itself (not through a cross-Region profile) so the check stays in the Region.
 - **Postgres for everything relational, SQS for jobs.** The local queue uses the same claim / acknowledge / retry semantics as SQS, so the worker code is identical in both.
 - **Idempotent jobs.** A job can be delivered twice; the worker skips finished generations and resumes ones that stored an image before crashing.
 - **Signed links for private images.** Browsers can't send tokens with `<img>`, so private images get links that expire after an hour (S3 pre-signed URLs in production).

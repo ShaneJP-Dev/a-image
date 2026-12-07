@@ -15,9 +15,9 @@ This repository is the production platform behind it: an API, a background worke
 - **Your data**: download everything stored about you, or delete your account and every file (POPIA and GDPR).
 - **Payments** hooked up through a payment interface (a fake checkout today; Stripe next).
 - **Operations**: OpenAPI docs, Prometheus metrics, health and readiness checks, structured logs and graceful shutdown for Kubernetes.
-- **44 automated tests**, run in CI against both PGlite and a real Postgres server.
+- **62 automated tests**, run in CI against both PGlite and a real Postgres server.
 
-Image generation currently uses a local placeholder; Amazon Bedrock is the next step. See the [roadmap](#roadmap).
+Image generation uses **Stability AI** and every image is checked by **Amazon Bedrock (Nova Lite)** before it's published; files live in **S3** and jobs go through **SQS**, all in eu-north-1. Locally, each of these has a stand-in, so `npm run dev` needs no accounts at all. See the [roadmap](#roadmap).
 
 ## Try it locally
 
@@ -92,7 +92,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 ## Roadmap
 
 1. ✅ Core platform: API, worker, database, safety rules and tests
-2. Real image generation with **Amazon Bedrock**, **S3** storage, **SQS** queue and **Rekognition** moderation
+2. ✅ Real image generation with **Stability AI**, **S3** storage, **SQS** queue and **Bedrock Nova Lite** moderation (code and tests; first live run on AWS next)
 3. **Stripe** checkout and subscriptions, and **Cognito** sign-in
 4. Web app (Next.js): create, gallery, my images, admin review
 5. **Terraform**, **EKS**, **Argo CD** and Docker images, deployed to AWS
@@ -100,4 +100,4 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 
 ## Tech
 
-TypeScript · Node.js 22 · Fastify · Zod · Drizzle ORM · PostgreSQL · PGlite · Prometheus · GitHub Actions · (next) AWS Bedrock, S3, SQS, Rekognition, Cognito, EKS, Terraform, Argo CD, Grafana, Stripe
+TypeScript · Node.js 22 · Fastify · Zod · Drizzle ORM · PostgreSQL · PGlite · Prometheus · GitHub Actions · AWS S3, SQS, Bedrock · Stability AI · (next) Cognito, EKS, Terraform, Argo CD, Grafana, Stripe

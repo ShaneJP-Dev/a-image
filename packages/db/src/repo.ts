@@ -97,7 +97,7 @@ export class Repo {
     return row;
   }
 
-  async finishGeneration(id: string, status: "succeeded" | "failed", now: Date, error: string | null = null): Promise<void> {
+  async finishGeneration(id: string, status: "succeeded" | "failed" | "blocked", now: Date, error: string | null = null): Promise<void> {
     await this.db.update(generations).set({ status, finishedAt: now, error }).where(eq(generations.id, id));
   }
 

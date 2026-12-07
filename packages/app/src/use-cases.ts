@@ -4,7 +4,7 @@
  */
 import { randomUUID } from "node:crypto";
 import {
-  assertCanChangeVisibility, assertCanGenerate, AUTO_HIDE_REPORTS, canView, cleanPrompt, DomainError,
+  assertCanChangeVisibility, assertCanGenerate, AUTO_HIDE_REPORTS, canView, cleanPrompt, DomainError, GenerationError,
   isPubliclyListed, PLANS, resolveVisibility, startOfUtcDay, storageKeyFor,
   type AspectRatio, type BillingEvent, type ContentModerator, type Generation, type GenerationJob, type Image,
   type ImageGenerator, type JobQueue, type ObjectStorage, type Payments, type User, type Visibility,
@@ -72,6 +72,7 @@ export type JobOutcome =
   | { kind: "succeeded"; imageId: string; moderation: "approved" | "flagged" }
   | { kind: "retry"; delayMs: number; error: string }
   | { kind: "failed"; error: string }
+  | { kind: "blocked"; error: string }
   | { kind: "skipped"; reason: string };
 
 export const backoffMs = (attempt: number): number => Math.min(60_000, 2_000 * 2 ** (attempt - 1));
@@ -119,6 +120,15 @@ export async function processGeneration(
     return { kind: "succeeded", imageId: image.id, moderation };
   } catch (e) {
     const error = ((e as Error).message || String(e)).slice(0, 500);
+    if (e instanceof GenerationError && e.kind === "rejected") {
+      // The provider's safety filter refused it: like a blocked prompt, it doesn't use up the quota.
+      await s.repo.finishGeneration(gen.id, "blocked", s.now(), error);
+      return { kind: "blocked", error };
+    }
+    if (e instanceof GenerationError && e.kind === "fatal") {
+      await s.repo.finishGeneration(gen.id, "failed", s.now(), error);
+      return { kind: "failed", error };
+    }
     if (attempt < maxAttempts) {
       await s.repo.requeueGeneration(gen.id, error);
       return { kind: "retry", delayMs: backoffMs(attempt), error };

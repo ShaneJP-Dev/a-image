@@ -3,7 +3,7 @@
  * Exposes /metrics (Prometheus) and /healthz (Kubernetes) on METRICS_PORT.
  */
 import { createServer } from "node:http";
-import { createLocalServices, runWorker } from "@a-image/app";
+import { createServices, describeServices, runWorker, servicesConfigFromEnv } from "@a-image/app";
 import client from "prom-client";
 
 const env = process.env;
@@ -18,7 +18,8 @@ const port = Number(env.METRICS_PORT ?? 9091);
 const log = (level: string, msg: string, extra: Record<string, unknown> = {}) =>
   console.log(JSON.stringify({ time: new Date().toISOString(), level, msg, ...extra }));
 
-const { services, database } = await createLocalServices({ databaseUrl, storageDir: env.STORAGE_DIR ?? "./.data/files", migrate: false });
+const servicesConfig = servicesConfigFromEnv(env, { migrate: false });
+const { services, database } = await createServices(servicesConfig);
 
 const registry = new client.Registry();
 client.collectDefaultMetrics({ register: registry });
@@ -44,7 +45,7 @@ const server = createServer(async (req, res) => {
   if (req.url === "/healthz") { res.writeHead(200).end("ok"); return; }
   if (req.url === "/metrics") { res.writeHead(200, { "Content-Type": registry.contentType }).end(await registry.metrics()); return; }
   res.writeHead(404).end();
-}).listen(port, () => log("info", "worker started", { concurrency, metricsPort: port }));
+}).listen(port, () => log("info", "worker started", { concurrency, metricsPort: port, services: describeServices(servicesConfig) }));
 
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, async () => {

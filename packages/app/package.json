@@ -11,9 +11,7 @@
   },
   "dependencies": {
     "@a-image/core": "*",
-    "@a-image/db": "*"
-  },
-  "devDependencies": {
+    "@a-image/db": "*",
     "@a-image/adapters": "*"
   }
 }
