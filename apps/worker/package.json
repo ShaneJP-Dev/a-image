@@ -1,0 +1,19 @@
+{
+  "name": "@a-image/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@a-image/core": "*",
+    "@a-image/db": "*",
+    "@a-image/adapters": "*",
+    "@a-image/app": "*",
+    "prom-client": "^15.1.3"
+  }
+}

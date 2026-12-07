@@ -1,0 +1,26 @@
+{
+  "name": "a-image",
+  "private": true,
+  "description": "AI image generation platform: free images go to a public gallery, paid images stay private.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "test": "npm run build && node --test \"packages/*/dist/**/*.test.js\" \"apps/*/dist/**/*.test.js\"",
+    "dev": "npm run build && node apps/api/dist/dev.js",
+    "start:api": "node apps/api/dist/main.js",
+    "start:worker": "node apps/worker/dist/main.js",
+    "db:generate": "npm run db:generate -w @a-image/db"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}
