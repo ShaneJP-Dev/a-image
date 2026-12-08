@@ -2,6 +2,8 @@
 
 These are the AWS resources behind a development run of A-Image. Everything is in **eu-north-1** and tagged `project=a-image`, `env=dev`. They're made by hand for now; Terraform takes over in roadmap step 5.
 
+**Status: kept.** They stay up because A-Image will be hosted on AWS. Terraform will take them over in roadmap step 5 rather than recreate them.
+
 ## What exists
 
 | Resource | Name | Why |
