@@ -12,7 +12,7 @@ The A-Image web app is the screen people actually use. It talks only to the exis
 ## Design principles
 
 1. **One big obvious action per screen.** The main button is the largest thing on the page and says exactly what happens ("Make my image", not "Submit").
-2. **Big, pressable 3D buttons.** Buttons have depth: a solid "edge" underneath that disappears when pressed, so every press feels physical. Primary buttons are at least 64px tall; the Generate button is bigger still.
+2. **Big, pressable 3D buttons.** Buttons have depth: a solid "edge" underneath that disappears when pressed, so every press feels physical. Buttons are 56px tall, and the main action on a screen is 68px, both comfortably above the 48px touch minimum.
 3. **Plain words.** No jargon: "Square / Wide / Tall", not "aspect ratio 1:1".
 4. **Icon plus label.** Never an icon on its own for an important action.
 5. **Always show where you stand.** Quota left today, what happens to your image (public or private), and what's happening while it's being made.

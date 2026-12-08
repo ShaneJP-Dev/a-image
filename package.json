@@ -17,10 +17,15 @@
     "dev": "npm run build && node apps/api/dist/dev.js",
     "start:api": "node apps/api/dist/main.js",
     "start:worker": "node apps/worker/dist/main.js",
-    "db:generate": "npm run db:generate -w @a-image/db"
+    "db:generate": "npm run db:generate -w @a-image/db",
+    "dev:web": "npm run dev -w @a-image/web"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "playwright-core": "1.63.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }

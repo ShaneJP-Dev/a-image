@@ -35,3 +35,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  web:
+    name: Web app (types, build, browser tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The browser tests start the API from its build output.
+      - run: npm run build
+      - run: npm run typecheck -w @a-image/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e -w @a-image/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7

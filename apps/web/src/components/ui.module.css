@@ -1,0 +1,82 @@
+/* Logo, status badges, quota, dialogs and image cards. */
+
+/* ---------- Logo ---------- */
+.logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--color-text-primary); min-height: 48px; }
+.logoTile {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px;
+  background: var(--color-accent-face); color: var(--color-text-on-accent); box-shadow: 0 3px 0 var(--color-accent-edge);
+}
+.logoWord { font: 800 24px/1 var(--font-display); letter-spacing: -0.02em; }
+
+/* ---------- Status badge ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 12px;
+  border-radius: var(--radius-full); background: rgb(13 13 18 / 0.85); border: 1px solid var(--color-border-default);
+  font: 700 14px/20px var(--font-body); white-space: nowrap; backdrop-filter: blur(6px);
+}
+.badge svg { width: 16px; height: 16px; }
+.public { color: var(--color-status-approved); }
+.private { color: var(--color-text-secondary); }
+.review { color: var(--color-status-review); }
+.removed { color: var(--color-status-removed); }
+.pro { color: var(--color-text-pro); }
+
+/* ---------- Quota pill (top bar) ---------- */
+.quotaPill {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px;
+  border-radius: var(--radius-full); background: var(--color-bg-raised); border: 1px solid var(--color-border-default);
+  font: 700 14px/20px var(--font-body); white-space: nowrap; text-decoration: none;
+}
+.track { position: relative; width: 56px; height: 8px; border-radius: var(--radius-full); background: var(--color-bg-input); overflow: hidden; }
+.track > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--color-accent-face); }
+.track.low > span { background: var(--color-status-review); }
+.short { display: none; }
+@media (max-width: 899px) {
+  .quotaPill { padding: 0 14px; }
+  .long, .track { display: none; }
+  .short { display: inline; }
+}
+
+/* ---------- Quota meter (create page) ---------- */
+.meter { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--color-bg-raised); border: 1px solid var(--color-border-default); }
+.meterTop { display: flex; align-items: baseline; gap: 8px; }
+.meterTrack { height: 10px; border-radius: var(--radius-full); background: var(--color-bg-input); overflow: hidden; }
+.meterTrack > span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent-face); transition: width 300ms ease-out; }
+.meterTrack.low > span { background: var(--color-status-review); }
+
+/* ---------- Dialog ---------- */
+.dialog {
+  width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 40px;
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-xl);
+  background: var(--color-bg-raised); color: var(--color-text-primary);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
+}
+.dialog::backdrop { background: rgb(5 5 8 / 0.78); }
+.dialog[open] { display: flex; flex-direction: column; gap: 20px; }
+@media (max-width: 599px) { .dialog { padding: 28px 22px; } }
+.dialogActions { display: flex; gap: 16px; padding-top: 8px; }
+.dialogActions > * { flex: 1 1 0; }
+@media (max-width: 599px) { .dialogActions { flex-direction: column-reverse; } }
+
+/* ---------- Image card ---------- */
+.card {
+  position: relative; display: block; overflow: hidden; border-radius: var(--radius-lg);
+  background: var(--color-bg-raised); box-shadow: var(--shadow-card); text-decoration: none; color: inherit;
+  transition: transform 140ms ease-out;
+}
+.card:hover { transform: translateY(-3px); }
+.card:focus-visible { outline-offset: 4px; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.cardBadge { position: absolute; top: 12px; left: 12px; }
+.caption {
+  position: absolute; inset: auto 0 0 0; display: flex; flex-direction: column; gap: 2px;
+  padding: 32px 16px 14px; background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.85) 100%);
+}
+.captionPrompt { font: 700 14px/20px var(--font-body); color: var(--color-text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.captionBy { font: 600 13px/18px var(--font-body); color: var(--color-text-secondary); }
+@media (max-width: 599px) { .caption { display: none; } }
+
+/* ---------- Masonry grid ---------- */
+.masonry { columns: 4 260px; column-gap: 24px; list-style: none; margin: 0; padding: 0; }
+.masonry > * { break-inside: avoid; margin-bottom: 24px; }
+@media (max-width: 599px) { .masonry { columns: 2; column-gap: 16px; } .masonry > * { margin-bottom: 16px; } }

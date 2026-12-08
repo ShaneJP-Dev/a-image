@@ -1,0 +1,56 @@
+/* The chunky 3D button: a solid edge underneath that the face presses down onto. */
+.button {
+  --face: var(--color-accent-face);
+  --edge: var(--color-accent-edge);
+  --ink: var(--color-text-on-accent);
+  --gloss: rgb(255 255 255 / 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  margin-bottom: 5px; /* room for the edge */
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--face);
+  color: var(--ink);
+  font: 800 18px/22px var(--font-display);
+  letter-spacing: -0.0025em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 5px 0 var(--edge), inset 0 2px 0 var(--gloss), 0 12px 20px rgb(0 0 0 / 0.45);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms ease-out;
+}
+.button:hover { filter: brightness(1.07); }
+.button:active:not(:disabled):not([aria-disabled="true"]),
+.button[data-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--edge), inset 0 0 0 transparent, 0 6px 12px rgb(0 0 0 / 0.35);
+}
+.button:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 4px; }
+.button:disabled:not([data-pressed="true"]),
+.button[aria-disabled="true"]:not([data-pressed="true"]) { opacity: 0.4; cursor: not-allowed; filter: none; }
+.button[data-pressed="true"] { cursor: progress; }
+
+.xl {
+  height: 68px;
+  gap: 10px;
+  padding: 0 32px;
+  border-radius: var(--radius-lg);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+}
+.secondary { --face: var(--color-secondary-face); --edge: var(--color-secondary-edge); --ink: var(--color-text-primary); --gloss: rgb(255 255 255 / 0.14); }
+.danger { --face: var(--color-danger-face); --edge: var(--color-danger-edge); --ink: var(--color-text-on-accent); }
+.pro { --face: var(--color-pro-face); --edge: var(--color-pro-edge); --ink: var(--color-text-primary); }
+.full { width: 100%; }
+
+.icon { width: 22px; height: 22px; flex: none; }
+.xl .icon { width: 24px; height: 24px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

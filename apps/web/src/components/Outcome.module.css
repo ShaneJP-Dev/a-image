@@ -1,0 +1,15 @@
+.outcome { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.outcome h1:focus, .outcome h2:focus { outline: none; }
+.tile { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; margin-bottom: 8px; }
+.tile svg { width: 30px; height: 30px; }
+.review { background: var(--color-status-review); color: var(--color-text-on-accent); box-shadow: 0 5px 0 #9c6e00; }
+.danger { background: var(--color-danger-face); color: var(--color-text-on-accent); box-shadow: 0 5px 0 var(--color-danger-edge); }
+.neutral { background: var(--color-border-strong); color: var(--color-text-danger); box-shadow: 0 5px 0 var(--color-secondary-edge); }
+.pro { background: var(--color-pro-face); color: var(--color-text-primary); box-shadow: 0 5px 0 var(--color-pro-edge); }
+.accent { background: var(--color-accent-face); color: var(--color-text-on-accent); box-shadow: 0 5px 0 var(--color-accent-edge); }
+.body { max-width: 56ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
+@media (max-width: 599px) {
+  .actions { flex-direction: column; align-self: stretch; }
+  .actions > * { width: 100%; }
+}
