@@ -49,6 +49,21 @@ docker compose up -d
 
 Then set `DATABASE_URL=postgres://aimage:aimage@localhost:5432/aimage` and run `npm run build`, `npm run start:api` and `npm run start:worker` in separate terminals.
 
+### On AWS: real images, real storage, real moderation
+
+Each outside service can be switched on independently with environment variables (see `.env.example`). With all four on, a prompt goes through SQS, Stability AI, S3 and Bedrock exactly as it will in production:
+
+```bash
+AWS_PROFILE=a-image AWS_REGION=eu-north-1 \
+STORAGE=s3 S3_BUCKET=<your bucket> \
+QUEUE=sqs SQS_QUEUE_URL=<your queue URL> \
+GENERATOR=stability STABILITY_API_KEY=<your key> \
+MODERATOR=bedrock \
+npm run dev
+```
+
+The first live run made a 2016 × 1152 image in about 11 seconds, from request to approved and in the gallery. The AWS resources it uses, and how they're secured, are listed in [docs/aws-dev.md](docs/aws-dev.md).
+
 ## How it works
 
 ```mermaid
@@ -92,7 +107,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 ## Roadmap
 
 1. ✅ Core platform: API, worker, database, safety rules and tests
-2. ✅ Real image generation with **Stability AI**, **S3** storage, **SQS** queue and **Bedrock Nova Lite** moderation (code and tests; first live run on AWS next)
+2. ✅ Real image generation with **Stability AI**, **S3** storage, **SQS** queue and **Bedrock Nova Lite** moderation, running live on AWS in eu-north-1
 3. **Stripe** checkout and subscriptions, and **Cognito** sign-in
 4. Web app (Next.js): create, gallery, my images, admin review
 5. **Terraform**, **EKS**, **Argo CD** and Docker images, deployed to AWS
