@@ -6,7 +6,8 @@ import { generations, images, reports, users } from "./schema.js";
 
 export interface Page<T> { items: T[]; nextCursor: string | null }
 export interface GalleryItem { image: Image; owner: { id: string; displayName: string }; prompt: string }
-export interface ReviewItem { image: Image; owner: Pick<User, "id" | "displayName" | "email">; openReports: number; reasons: string[] }
+export interface UserImageItem { image: Image; prompt: string }
+export interface ReviewItem { image: Image; prompt: string; owner: Pick<User, "id" | "displayName" | "email">; openReports: number; reasons: string[] }
 
 const COUNTED: GenerationStatus[] = ["queued", "running", "succeeded"];
 
@@ -145,16 +146,19 @@ export class Repo {
   }
 
   /** A user's own images, newest first; removed images are hidden from them too. */
-  async listUserImages(userId: string, opts: { limit: number; cursor?: string }): Promise<Page<Image>> {
+  async listUserImages(userId: string, opts: { limit: number; cursor?: string }): Promise<Page<UserImageItem>> {
     const c = decodeCursor(opts.cursor);
-    const rows = await this.db.select().from(images).where(and(
-      eq(images.userId, userId),
-      sql`${images.moderation} <> 'removed'`,
-      c ? sql`(${images.createdAt}, ${images.id}) < (${c.at}, ${c.id})` : undefined,
-    )).orderBy(desc(images.createdAt), desc(images.id)).limit(opts.limit + 1);
+    const rows = await this.db.select({ image: images, prompt: generations.prompt })
+      .from(images).innerJoin(generations, eq(generations.id, images.generationId))
+      .where(and(
+        eq(images.userId, userId),
+        sql`${images.moderation} <> 'removed'`,
+        c ? sql`(${images.createdAt}, ${images.id}) < (${c.at}, ${c.id})` : undefined,
+      ))
+      .orderBy(desc(images.createdAt), desc(images.id)).limit(opts.limit + 1);
     const items = rows.slice(0, opts.limit);
     const last = items.at(-1);
-    return { items, nextCursor: rows.length > opts.limit && last ? encodeCursor(last.createdAt, last.id) : null };
+    return { items, nextCursor: rows.length > opts.limit && last ? encodeCursor(last.image.createdAt, last.image.id) : null };
   }
 
   /** Records a moderation decision. An image is published the first time it is public and approved. */
@@ -187,8 +191,10 @@ export class Repo {
   async listReviewQueue(limit: number): Promise<ReviewItem[]> {
     const rows = await this.db.select({
       image: images,
+      prompt: generations.prompt,
       owner: { id: users.id, displayName: users.displayName, email: users.email },
     }).from(images).innerJoin(users, eq(users.id, images.userId))
+      .innerJoin(generations, eq(generations.id, images.generationId))
       .where(eq(images.moderation, "flagged")).orderBy(images.createdAt).limit(limit);
     if (!rows.length) return [];
     const open = await this.db.select({ imageId: reports.imageId, reason: reports.reason }).from(reports)

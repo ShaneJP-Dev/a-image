@@ -158,7 +158,7 @@ export function registerRoutes(app: ZodApp, ctx: Ctx): void {
     const page = await s.repo.listUserImages(user.id, { limit: req.query.limit, cursor: req.query.cursor });
     const now = s.now();
     return {
-      items: page.items.map((image) => imageView(cfg, now, user, image, { listed: isPubliclyListed(image, user) })),
+      items: page.items.map(({ image, prompt }) => imageView(cfg, now, user, image, { listed: isPubliclyListed(image, user), prompt })),
       nextCursor: page.nextCursor,
     };
   });
@@ -188,7 +188,7 @@ export function registerRoutes(app: ZodApp, ctx: Ctx): void {
     const now = s.now();
     return {
       items: items.map((i) => ({
-        image: imageView(cfg, now, admin, i.image, { listed: false }),
+        image: imageView(cfg, now, admin, i.image, { listed: false, prompt: i.prompt }),
         owner: i.owner,
         openReports: i.openReports,
         reasons: i.reasons,

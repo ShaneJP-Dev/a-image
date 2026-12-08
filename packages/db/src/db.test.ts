@@ -100,6 +100,7 @@ describe("reports and review", () => {
     const queue = await repo.listReviewQueue(50);
     const item = queue.find((q) => q.image.id === img.id);
     assert.equal(item?.openReports, 2);
+    assert.equal(item?.prompt, "a red fox", "moderators see what was asked for");
     assert.deepEqual(item?.reasons.sort(), ["offensive", "spam"]);
     const admin = await newUser();
     assert.equal(await repo.resolveReports(img.id, "dismissed", admin.id, now), 2);

@@ -119,6 +119,8 @@ describe("private images", () => {
 
     const g = await generate(owner.auth, "a private sketch");
     assert.equal(g.image.visibility, "private");
+    const mine = (await app.inject({ method: "GET", url: "/v1/me/images", headers: owner.auth })).json();
+    assert.equal(mine.items[0].prompt, "a private sketch", "My images shows each image's prompt");
     const url = new URL(g.image.url);
     assert.ok(url.searchParams.get("sig"), "private images get signed links");
     assert.equal((await app.inject(url.pathname + url.search)).statusCode, 200, "the signed link works without a token");
