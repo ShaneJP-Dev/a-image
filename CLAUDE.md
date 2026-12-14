@@ -1,3 +1,11 @@
+# Commits
+
+Only Shane Pelser commits to this project.
+
+- Author and commit as `Shane Pelser <shanejpelser.dev@gmail.com>`.
+- Never add `Co-Authored-By:` or `Claude-Session:` lines, or any other AI attribution, to commit messages or pull requests.
+- Never rewrite or force-push history that is already on GitHub.
+
 <!-- BEGIN AWS Agent Toolkit rules -->
 # AWS Guidance for the new AWS experience
 
