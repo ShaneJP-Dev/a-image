@@ -48,6 +48,16 @@ Invoke-RestMethod http://localhost:4000/v1/gallery
 
 Signing in as `admin@a-image.local` makes you an admin, so you can try the review queue. Put `FLAG-ME` in a prompt to see an image held for review.
 
+### Real images on your own machine
+
+Out of the box, images are coloured placeholders with your prompt written on them, so nothing costs money. To get real images, you only need a [Stability AI](https://platform.stability.ai/) key. No AWS sign-in is needed for this.
+
+1. Copy `.env.example` to `.env` (the `.env` file is never committed).
+2. In `.env`, set `GENERATOR=stability`, remove the `#` in front of `STABILITY_API_KEY` and put your key after the `=`.
+3. Stop `npm run dev` and start it again.
+
+The start-up line shows `"generator":"stability-core"` when it's on. Each image uses Stability credits. Images are still saved on your machine and checked by the local stand-in.
+
 ### Like production: separate API and worker on Postgres
 
 ```bash
@@ -58,7 +68,7 @@ Then set `DATABASE_URL=postgres://aimage:aimage@localhost:5432/aimage` and run `
 
 ### On AWS: real images, real storage, real moderation
 
-Each outside service can be switched on independently with environment variables (see `.env.example`). With all four on, a prompt goes through SQS, Stability AI, S3 and Bedrock exactly as it will in production:
+Each outside service can be switched on independently, in your `.env` file or in the terminal (see `.env.example`). With all four on, a prompt goes through SQS, Stability AI, S3 and Bedrock exactly as it will in production:
 
 ```bash
 AWS_PROFILE=a-image AWS_REGION=eu-north-1 \
