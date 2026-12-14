@@ -8,7 +8,7 @@ import { Body, Outcome } from "@/components/Outcome";
 export default function PageError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => { console.error(error); }, [error]);
   return (
-    <div className="page narrow" style={{ maxWidth: 720 }}>
+    <div className="page narrow" style={{ maxWidth: 600 }}>
       <div className="panel">
         <Outcome as="h1" tone="neutral" icon={TriangleAlert} title="Something went wrong"
           actions={<>

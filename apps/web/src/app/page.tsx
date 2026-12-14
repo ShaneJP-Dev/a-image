@@ -54,7 +54,7 @@ export default async function Welcome() {
         <ol className={styles.steps}>
           {STEPS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="panel">
-              <span className="tile accent" style={{ "--size": "60px" } as CSSProperties} aria-hidden><Icon size={28} strokeWidth={2.25} /></span>
+              <span className="tile accent" style={{ "--size": "44px" } as CSSProperties} aria-hidden><Icon size={20} strokeWidth={2.25} /></span>
               <h3 className="t-heading-s">{title}</h3>
               <p className="t-body-m c-secondary">{text}</p>
             </li>

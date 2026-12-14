@@ -9,7 +9,7 @@ import styles from "./ui.module.css";
 export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className={styles.logo} aria-label="A-Image home">
-      <span className={styles.logoTile}><Sparkles size={22} strokeWidth={2.25} aria-hidden /></span>
+      <span className={styles.logoTile}><Sparkles size={18} strokeWidth={2.25} aria-hidden /></span>
       <span className={styles.logoWord} aria-hidden>A-Image</span>
     </Link>
   );
@@ -46,6 +46,7 @@ export function QuotaMeter({ quota, resetNote }: { quota: Quota; resetNote: Reac
       <div className={styles.meterTop}>
         <span className="t-heading-s">{leftLabel(quota)}</span>
         <span className="t-caption c-muted">of {quota.limit}</span>
+        <span className={`t-caption c-muted ${styles.meterNote}`}>{resetNote}</span>
       </div>
       <div
         className={`${styles.meterTrack} ${isLow(quota) ? styles.low : ""}`}
@@ -53,7 +54,6 @@ export function QuotaMeter({ quota, resetNote }: { quota: Quota; resetNote: Reac
       >
         <span style={{ width: `${(left / quota.limit) * 100}%` }} />
       </div>
-      <span className="t-caption c-muted">{resetNote}</span>
     </div>
   );
 }

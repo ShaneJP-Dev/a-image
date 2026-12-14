@@ -32,8 +32,8 @@ export function ProCard({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   const H = headingLevel === 1 ? "h1" : "h2";
   return (
     <section className={`panel ${styles.pro}`} aria-labelledby="pro-title">
-      <div className="row" style={{ "--gap": "14px" } as React.CSSProperties}>
-        <span className={styles.proTile} aria-hidden><Crown size={24} strokeWidth={2.25} /></span>
+      <div className="row" style={{ "--gap": "10px" } as React.CSSProperties}>
+        <span className={styles.proTile} aria-hidden><Crown size={20} strokeWidth={2.25} /></span>
         <H id="pro-title" className="t-heading-m">Go Pro</H>
       </div>
       <ul className={styles.perks}>

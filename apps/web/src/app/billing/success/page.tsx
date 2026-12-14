@@ -10,7 +10,7 @@ export default async function BillingSuccess({ searchParams }: { searchParams: P
   if (!me) redirect("/sign-in?next=/billing/success");
   const fake = (await searchParams).fake_checkout;
   return (
-    <div className="page narrow" style={{ maxWidth: 640 }}>
+    <div className="page narrow" style={{ maxWidth: 560 }}>
       <div className="panel">
         <UpgradeStatus alreadyPro={me.user.plan === "pro"} fakeCheckout={typeof fake === "string" && process.env.NODE_ENV !== "production" ? fake : undefined} />
       </div>

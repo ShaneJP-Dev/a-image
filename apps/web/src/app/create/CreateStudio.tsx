@@ -233,7 +233,7 @@ function Preview({ phase, shape, quota, pro, outcomeRef, onAgain, onRetry, onSha
       return (
         <Stage ratio={shape.w / shape.h}>
           <div className={`${styles.frame} ${styles.empty}`}>
-            <span className="tile" style={{ "--size": "56px" } as CSSProperties} aria-hidden><ImageIcon size={26} strokeWidth={2} /></span>
+            <span className="tile" style={{ "--size": "44px" } as CSSProperties} aria-hidden><ImageIcon size={20} strokeWidth={2} /></span>
             <p className="t-heading-s">Your image will appear here</p>
             <p className="t-body-m c-secondary">{shape.name} shape. Usually ready in about 10 seconds.</p>
           </div>
@@ -309,7 +309,7 @@ function Making({ phase }: { phase: Extract<Phase, { kind: "making" }> }) {
   return (
     <Stage ratio={phase.shape.w / phase.shape.h}>
       <div className={`${styles.frame} ${styles.making}`}>
-        <span className="tile accent" style={{ "--size": "56px" } as CSSProperties} aria-hidden><Sparkles size={26} strokeWidth={2.25} /></span>
+        <span className="tile accent" style={{ "--size": "44px" } as CSSProperties} aria-hidden><Sparkles size={20} strokeWidth={2.25} /></span>
         <p className="t-heading-s">{FRAME_TEXT[step]}</p>
       </div>
       <div className={styles.progressHead}>

@@ -13,9 +13,9 @@ export default async function Gallery() {
   const [me, res] = await Promise.all([getMe(), serverApi<Page<ImageView>>("/v1/gallery?limit=24")]);
   const makeHref = me ? "/create" : "/sign-in";
   return (
-    <div className="page stack" style={{ "--gap": "32px" } as CSSProperties}>
+    <div className="page stack" style={{ "--gap": "20px" } as CSSProperties}>
       <header className="header">
-        <div className="stack" style={{ "--gap": "8px" } as CSSProperties}>
+        <div className="stack" style={{ "--gap": "6px" } as CSSProperties}>
           <h1 className="t-display-l">Gallery</h1>
           <p className="t-body-l c-secondary">Fresh images from the community. Every one passed our safety checks.</p>
         </div>

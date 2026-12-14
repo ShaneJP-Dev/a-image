@@ -15,7 +15,7 @@ export default async function Review() {
   if (me.user.role !== "admin") notFound();
   const res = await serverApi<{ items: ReviewItem[] }>("/v1/admin/review");
   return (
-    <div className="page narrow stack" style={{ "--gap": "28px", maxWidth: 1200 } as React.CSSProperties}>
+    <div className="page narrow stack" style={{ "--gap": "20px", maxWidth: 1040 } as React.CSSProperties}>
       {res.ok ? (
         <ReviewQueue initial={res.data.items} selfId={me.user.id} />
       ) : (

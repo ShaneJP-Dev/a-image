@@ -1,14 +1,14 @@
-.list { display: flex; flex-direction: column; gap: 20px; list-style: none; margin: 0; padding: 0; }
-.item { --pad: 24px; display: grid; grid-template-columns: 160px minmax(0, 1fr) 220px; gap: 24px; align-items: center; }
-.thumb { display: block; width: 160px; height: 160px; border-radius: 20px; overflow: hidden; background: var(--color-bg-raised); }
+.list { display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }
+.item { --pad: 16px; display: grid; grid-template-columns: 112px minmax(0, 1fr) 180px; gap: 16px; align-items: center; }
+.thumb { display: block; width: 112px; height: 112px; border-radius: 14px; overflow: hidden; background: var(--color-bg-raised); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-.decide { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.decide { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .decide > :global(.link-action) { align-self: center; }
 @media (max-width: 899px) {
-  .item { grid-template-columns: 112px minmax(0, 1fr); }
-  .thumb { width: 112px; height: 112px; }
+  .item { grid-template-columns: 88px minmax(0, 1fr); }
+  .thumb { width: 88px; height: 88px; }
   .decide { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
-  .decide > button:not(:global(.link-action)) { flex: 1 1 140px; width: auto; }
+  .decide > button:not(:global(.link-action)) { flex: 1 1 120px; width: auto; }
 }

@@ -22,7 +22,7 @@ const CHECKS = [
 
 export default function Rules() {
   return (
-    <div className="page narrow stack" style={{ "--gap": "40px" } as CSSProperties}>
+    <div className="page narrow stack" style={{ "--gap": "28px" } as CSSProperties}>
       <header className="stack" style={{ "--gap": "12px" } as CSSProperties}>
         <h1 className="t-display-l">The rules</h1>
         <p className="t-body-l c-secondary">
@@ -50,7 +50,7 @@ export default function Rules() {
         <ol className={styles.checks}>
           {CHECKS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="panel">
-              <span className="tile accent" style={{ "--size": "56px" } as CSSProperties} aria-hidden><Icon size={26} strokeWidth={2.25} /></span>
+              <span className="tile accent" style={{ "--size": "44px" } as CSSProperties} aria-hidden><Icon size={20} strokeWidth={2.25} /></span>
               <h3 className="t-heading-s">{title}</h3>
               <p className="t-body-m c-secondary">{text}</p>
             </li>

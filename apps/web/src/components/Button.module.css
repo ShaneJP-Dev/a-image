@@ -8,28 +8,28 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 56px;
-  margin-bottom: 5px; /* room for the edge */
-  padding: 0 24px;
+  height: 44px;
+  margin-bottom: 4px; /* room for the edge */
+  padding: 0 18px;
   border: 0;
   border-radius: var(--radius-md);
   background: var(--face);
   color: var(--ink);
-  font: 800 18px/22px var(--font-display);
+  font: 800 15px/20px var(--font-display);
   letter-spacing: -0.0025em;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 5px 0 var(--edge), inset 0 2px 0 var(--gloss), 0 12px 20px rgb(0 0 0 / 0.45);
+  box-shadow: 0 4px 0 var(--edge), inset 0 2px 0 var(--gloss), 0 8px 16px rgb(0 0 0 / 0.4);
   transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms ease-out;
 }
 .button:hover { filter: brightness(1.07); }
 .button:active:not(:disabled):not([aria-disabled="true"]),
 .button[data-pressed="true"] {
   transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--edge), inset 0 0 0 transparent, 0 6px 12px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 0 var(--edge), inset 0 0 0 transparent, 0 4px 10px rgb(0 0 0 / 0.35);
 }
 .button:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 4px; }
 .button:disabled:not([data-pressed="true"]),
@@ -37,12 +37,12 @@
 .button[data-pressed="true"] { cursor: progress; }
 
 .xl {
-  height: 68px;
-  gap: 10px;
-  padding: 0 32px;
-  border-radius: var(--radius-lg);
-  font-size: 22px;
-  line-height: 28px;
+  height: 52px;
+  gap: 8px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-size: 17px;
+  line-height: 22px;
   letter-spacing: -0.005em;
 }
 .secondary { --face: var(--color-secondary-face); --edge: var(--color-secondary-edge); --ink: var(--color-text-primary); --gloss: rgb(255 255 255 / 0.14); }
@@ -50,7 +50,7 @@
 .pro { --face: var(--color-pro-face); --edge: var(--color-pro-edge); --ink: var(--color-text-primary); }
 .full { width: 100%; }
 
-.icon { width: 22px; height: 22px; flex: none; }
-.xl .icon { width: 24px; height: 24px; }
+.icon { width: 18px; height: 18px; flex: none; }
+.xl .icon { width: 20px; height: 20px; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

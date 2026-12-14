@@ -16,9 +16,9 @@ export default async function MyImages() {
   const res = await serverApi<Page<ImageView>>("/v1/me/images?limit=24");
   const pro = me.user.plan === "pro";
   return (
-    <div className="page stack" style={{ "--gap": "32px" } as CSSProperties}>
+    <div className="page stack" style={{ "--gap": "20px" } as CSSProperties}>
       <header className="header">
-        <div className="stack" style={{ "--gap": "8px" } as CSSProperties}>
+        <div className="stack" style={{ "--gap": "6px" } as CSSProperties}>
           <h1 className="t-display-l">My images</h1>
           <p className="t-body-l c-secondary">
             {pro
@@ -37,7 +37,7 @@ export default async function MyImages() {
           </Outcome>
         </div>
       ) : res.data.items.length === 0 ? (
-        <div className="panel" style={{ "--pad": "48px" } as CSSProperties}>
+        <div className="panel" style={{ "--pad": "32px" } as CSSProperties}>
           <Outcome tone="accent" icon={ImageIcon} title="No images yet"
             actions={<ButtonLink href="/create" size="xl" icon={Sparkles}>Make your first image</ButtonLink>}>
             <Body>Describe anything and it&apos;ll appear here in about 10 seconds. You get {me.quota.limit} a day.</Body>

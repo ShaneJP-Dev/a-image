@@ -4,7 +4,7 @@ import { Body, Outcome } from "@/components/Outcome";
 
 export default function NotFound() {
   return (
-    <div className="page narrow" style={{ maxWidth: 720 }}>
+    <div className="page narrow" style={{ maxWidth: 600 }}>
       <div className="panel">
         <Outcome as="h1" tone="neutral" icon={SearchX} title="We couldn't find that"
           actions={<>

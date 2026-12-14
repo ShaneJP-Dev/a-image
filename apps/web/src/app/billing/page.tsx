@@ -13,7 +13,7 @@ export default async function Billing() {
   const me = await getMe();
   if (!me) redirect("/sign-in?next=/billing");
   return (
-    <div className="page narrow stack" style={{ "--gap": "28px", maxWidth: 640 } as React.CSSProperties}>
+    <div className="page narrow stack" style={{ "--gap": "20px", maxWidth: 560 } as React.CSSProperties}>
       {me.user.plan === "pro" ? (
         <div className="panel">
           <Outcome as="h1" tone="pro" icon={Crown} title="You're on Pro"
