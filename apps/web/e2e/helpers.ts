@@ -26,6 +26,8 @@ export async function makeImage(page: Page, prompt: string, shape: "Square" | "W
 
 /** WCAG 2.1 AA, checked by axe on the page as it is right now. */
 export async function expectAccessible(page: Page) {
+  // After a page change, Next.js swaps the old <title> for the new one. Wait for it, or axe can catch the gap.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("\n  ")}`);
   expect(summary, summary.join("\n")).toEqual([]);
